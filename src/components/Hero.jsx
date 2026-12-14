@@ -30,7 +30,7 @@ function Hero() {
         </p>
 
         {/* Upload Button */}
-        <div id="upload" className="mt-9">
+        <div className="mt-9">
           <button className="inline-flex items-center gap-3 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-xl font-semibold shadow-lg shadow-indigo-200 transition">
             <UploadCloud size={22} />
             Upload Your Resume
