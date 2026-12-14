@@ -13,6 +13,8 @@ import {
 function ResumeUpload() {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+const [result, setResult] = useState(null);
 
   const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
     setError("");
@@ -44,14 +46,49 @@ function ResumeUpload() {
     setError("");
   };
 
-  const handleAnalyze = () => {
-    if (!file) {
-      setError("Please upload your resume first.");
-      return;
+ 
+const handleAnalyze = async () => {
+  if (!file) {
+    setError("Please upload your resume first.");
+    return;
+  }
+
+  try {
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    // Create FormData
+    const formData = new FormData();
+
+    formData.append("resume", file);
+
+    // Send PDF to backend
+    const response = await fetch("/api/resume/analyze", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Upload failed!");
     }
 
-    alert("Resume selected successfully! Backend integration is next.");
-  };
+    setResult(data);
+
+  } catch (error) {
+    setError(
+      error instanceof TypeError
+        ? "Cannot connect to the backend server. Please start the server and try again."
+        : error.message
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <section id="upload" className="py-20 px-6 bg-indigo-50">
@@ -146,13 +183,36 @@ function ResumeUpload() {
         )}
 
         <div className="text-center mt-7">
-          <button
-            onClick={handleAnalyze}
-            disabled={!file}
-            className="bg-indigo-600 text-white px-10 py-4 rounded-xl font-semibold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
-          >
-            Analyze Resume
-          </button>
+         <button
+  onClick={handleAnalyze}
+  disabled={!file || loading}
+  className="bg-indigo-600 text-white px-10 py-4 rounded-xl font-semibold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+>
+  {loading ? "Analyzing..." : "Analyze Resume"}
+</button>
+{result && (
+  <div className="mt-8 bg-white p-6 rounded-xl border">
+    <h3 className="text-xl font-bold text-green-600 mb-3">
+      Resume Text Extracted Successfully!
+    </h3>
+
+    <p className="text-gray-600 mb-2">
+      File: {result.fileName}
+    </p>
+
+    <p className="text-gray-600 mb-4">
+      Total Pages: {result.totalPages}
+    </p>
+
+    <h4 className="font-semibold mb-2">
+      Extracted Resume Text:
+    </h4>
+
+    <pre className="bg-gray-50 p-4 rounded-lg text-sm whitespace-pre-wrap break-words max-h-80 overflow-y-auto">
+      {result.extractedText}
+    </pre>
+  </div>
+)}
         </div>
 
       </div>
