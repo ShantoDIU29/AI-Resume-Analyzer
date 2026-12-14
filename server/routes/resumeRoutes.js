@@ -2,6 +2,8 @@
 import express from "express";
 import multer from "multer";
 import { PDFParse } from "pdf-parse";
+import ai from "../config/gemini.js";
+import resumePrompt from "../config/resumePrompt.js";
 
 const router = express.Router();
 
