@@ -61,6 +61,52 @@ router.post(
 
       const extractedText = result.text.trim();
 
+if (!extractedText) {
+  return res.status(422).json({
+    success: false,
+    message: "No readable text found in this PDF.",
+  });
+}
+
+// Send resume text to Gemini AI
+const response = await ai.models.generateContent({
+  model: "gemini-3.8-flash",
+  contents: resumePrompt(extractedText),
+  config: {
+    responseMimeType: "application/json",
+    temperature: 0.2,
+  },
+});
+
+// Get AI response
+const aiText = response.text;
+
+if (!aiText) {
+  throw new Error("Gemini returned an empty response.");
+}
+
+// Convert JSON text into JavaScript object
+const analysis = JSON.parse(aiText);
+
+// Validate AI response
+if (
+  typeof analysis.score !== "number" ||
+  analysis.score < 0 ||
+  analysis.score > 100
+) {
+  throw new Error("Invalid AI analysis result.");
+}
+
+// Send final response to frontend
+return res.status(200).json({
+  success: true,
+  message: "Resume analyzed successfully!",
+  fileName: req.file.originalname,
+  totalPages: result.total,
+  analysis,
+});
+
+
       if (!extractedText) {
         return res.status(422).json({
           success: false,

@@ -20,11 +20,20 @@ Do not use Markdown code blocks.
 Use this exact JSON structure:
 
 {
-  "score": 75,
+  "score": 87.5,
+  "categoryScores": {
+    "atsCompatibility": 8,
+    "impactMetrics": 8,
+    "titleAlignment": 10,
+    "storytelling": 9
+  },
   "summary": "A short resume summary",
   "skills": ["React", "JavaScript", "Node.js"],
   "strengths": [
     "Clear technical skills"
+  ],
+  "improvements": [
+    "Add project descriptions with measurable results"
   ],
   "weaknesses": [
     "Projects need more measurable details"
@@ -39,6 +48,9 @@ Use this exact JSON structure:
 
 Rules:
 - Score must be between 0 and 100.
+- Each category score must be between 0 and 10.
+- Evaluate ATS compatibility, impact metrics, title alignment, and storytelling separately.
+- Include concise, resume-specific strengths and recommended improvements.
 - Skills must be based on the resume.
 - Missing skills should be described as possible
   improvement areas, not mandatory requirements.

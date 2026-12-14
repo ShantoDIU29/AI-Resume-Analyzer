@@ -14,7 +14,50 @@ function ResumeUpload() {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-const [result, setResult] = useState(null);
+  const [result, setResult] = useState(null);
+  const analysis = result?.analysis;
+  const overallScore = Number.isFinite(analysis?.score)
+    ? Number((Math.min(100, Math.max(0, analysis.score)) / 10).toFixed(2))
+    : null;
+  const categoryScores = [
+    {
+      label: "ATS Compatibility",
+      value: analysis?.categoryScores?.atsCompatibility,
+      color: "bg-emerald-500",
+    },
+    {
+      label: "Impact Metrics",
+      value: analysis?.categoryScores?.impactMetrics,
+      color: "bg-orange-400",
+    },
+    {
+      label: "Title Alignment",
+      value: analysis?.categoryScores?.titleAlignment,
+      color: "bg-teal-500",
+    },
+    {
+      label: "Storytelling",
+      value: analysis?.categoryScores?.storytelling,
+      color: "bg-green-600",
+    },
+  ].map((category) => ({
+    ...category,
+    value: Number.isFinite(category.value)
+      ? Math.min(10, Math.max(0, category.value))
+      : null,
+  }));
+  const strengths = Array.isArray(analysis?.strengths)
+    ? analysis.strengths
+    : [];
+  const previousImprovements = [
+    ...(Array.isArray(analysis?.weaknesses) ? analysis.weaknesses : []),
+    ...(Array.isArray(analysis?.missingSkills) ? analysis.missingSkills : []),
+    ...(Array.isArray(analysis?.suggestions) ? analysis.suggestions : []),
+  ];
+  const improvements =
+    Array.isArray(analysis?.improvements) && analysis.improvements.length > 0
+      ? analysis.improvements
+      : previousImprovements;
 
   const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
     setError("");
@@ -69,10 +112,26 @@ const handleAnalyze = async () => {
       body: formData,
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    let data;
+
+    try {
+      data = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      throw new Error(
+        `The server returned an invalid response (${response.status}).`
+      );
+    }
 
     if (!response.ok) {
-      throw new Error(data.message || "Upload failed!");
+      throw new Error(
+        data?.message ||
+          `The server returned status ${response.status}. Check that the backend is running.`
+      );
+    }
+
+    if (!data || typeof data !== "object") {
+      throw new Error("The server returned an empty response. Please try again.");
     }
 
     setResult(data);
@@ -92,7 +151,7 @@ const handleAnalyze = async () => {
 
   return (
     <section id="upload" className="py-20 px-6 bg-indigo-50">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-5xl mx-auto">
 
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-gray-900">
@@ -190,27 +249,131 @@ const handleAnalyze = async () => {
 >
   {loading ? "Analyzing..." : "Analyze Resume"}
 </button>
-{result && (
-  <div className="mt-8 bg-white p-6 rounded-xl border">
-    <h3 className="text-xl font-bold text-green-600 mb-3">
-      Resume Text Extracted Successfully!
-    </h3>
+{analysis && (
+  <div className="mt-8 space-y-4 text-left">
+    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100">
+          <CheckCircle size={13} className="text-emerald-700" />
+        </span>
+        Overall Resume Score
+      </h3>
 
-    <p className="text-gray-600 mb-2">
-      File: {result.fileName}
-    </p>
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex shrink-0 items-baseline gap-1">
+          <span className="text-3xl font-bold leading-none text-emerald-700">
+            {overallScore ?? "—"}
+          </span>
+          <span className="text-sm text-slate-500">/10</span>
+        </div>
+        <div
+          className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200"
+          role="progressbar"
+          aria-label="Overall resume score"
+          aria-valuemin={0}
+          aria-valuemax={10}
+          aria-valuenow={overallScore ?? 0}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-orange-300 via-lime-300 to-emerald-600"
+            style={{ width: `${overallScore === null ? 0 : overallScore * 10}%` }}
+          />
+        </div>
+      </div>
 
-    <p className="text-gray-600 mb-4">
-      Total Pages: {result.totalPages}
-    </p>
+      <div className="mt-4">
+        <h4 className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+          <FileText size={13} className="text-orange-400" />
+          Category Scores
+        </h4>
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          {categoryScores.map((category) => (
+            <div key={category.label} className="min-w-0">
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+                <span className="truncate text-slate-600">{category.label}</span>
+                <span className="shrink-0 font-semibold text-slate-700">
+                  {category.value === null ? "—" : `${category.value}/10`}
+                </span>
+              </div>
+              <div
+                className="h-1.5 overflow-hidden rounded-full bg-slate-200"
+                role="progressbar"
+                aria-label={category.label}
+                aria-valuemin={0}
+                aria-valuemax={10}
+                aria-valuenow={category.value ?? 0}
+              >
+                <div
+                  className={`h-full rounded-full ${category.color}`}
+                  style={{
+                    width: `${category.value === null ? 0 : category.value * 10}%`,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-    <h4 className="font-semibold mb-2">
-      Extracted Resume Text:
-    </h4>
+    <div className="grid gap-4 md:grid-cols-2">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <CheckCircle size={15} className="text-emerald-600" />
+          Top Strengths
+        </h3>
+        <ul className="space-y-2">
+          {strengths.map((item, index) => (
+            <li key={`${item}-${index}`} className="flex gap-2 text-xs leading-5 text-slate-700">
+              <CheckCircle size={13} className="mt-0.5 shrink-0 text-emerald-600" />
+              <span>{item}</span>
+            </li>
+          ))}
+          {strengths.length === 0 && (
+            <li className="text-xs text-slate-500">No strengths were returned.</li>
+          )}
+        </ul>
+      </section>
 
-    <pre className="bg-gray-50 p-4 rounded-lg text-sm whitespace-pre-wrap break-words max-h-80 overflow-y-auto">
-      {result.extractedText}
-    </pre>
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <AlertCircle size={15} className="text-orange-500" />
+          Recommended Improvements
+        </h3>
+        <ul className="space-y-2">
+          {improvements.map((item, index) => (
+            <li key={`${item}-${index}`} className="flex gap-2 text-xs leading-5 text-slate-700">
+              <span className="mt-0.5 shrink-0 font-bold text-orange-500">›</span>
+              <span>{item}</span>
+            </li>
+          ))}
+          {improvements.length === 0 && (
+            <li className="text-xs text-slate-500">No improvements were returned.</li>
+          )}
+        </ul>
+      </section>
+    </div>
+
+    {(analysis.summary || Array.isArray(analysis.skills)) && (
+      <details className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm text-slate-700">
+        <summary className="cursor-pointer font-semibold">
+          Resume summary and identified skills
+        </summary>
+        {analysis.summary && <p className="mt-3 leading-6">{analysis.summary}</p>}
+        {Array.isArray(analysis.skills) && analysis.skills.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {analysis.skills.map((skill, index) => (
+              <span
+                key={`${skill}-${index}`}
+                className="rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+      </details>
+    )}
   </div>
 )}
         </div>
