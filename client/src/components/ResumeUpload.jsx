@@ -86,10 +86,15 @@ function ResumeUpload({ onResult }) {
       const formData = new FormData();
       formData.append("resume", file);
 
-      const response = await fetch("/api/resume/analyze", {
-        method: "POST",
-        body: formData,
-      });
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+
+const response = await fetch(
+  `${API_BASE_URL}/api/resume/analyze`,
+  {
+    method: "POST",
+    body: formData,
+  }
+);
 
       const responseText = await response.text();
 
