@@ -15,11 +15,25 @@ function ResumeUpload({ onResult }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
+  const onDrop = useCallback(
+  (acceptedFiles, rejectedFiles) => {
     setError("");
 
     if (rejectedFiles.length > 0) {
-      setError("Please upload a valid PDF file under 5 MB.");
+      const rejection = rejectedFiles[0];
+
+      const errorCode = rejection.errors[0]?.code;
+
+      if (errorCode === "file-too-large") {
+        setError("File size must be less than 5 MB.");
+      } else if (errorCode === "file-invalid-type") {
+        setError("Only PDF files are allowed.");
+      } else if (errorCode === "too-many-files") {
+        setError("Please upload only one PDF file.");
+      } else {
+        setError("Unable to upload this file. Please try again.");
+      }
+
       return;
     }
 
@@ -27,7 +41,9 @@ function ResumeUpload({ onResult }) {
       setFile(acceptedFiles[0]);
       onResult(null);
     }
-  }, [onResult]);
+  },
+  [onResult]
+);
 
   const { getRootProps, getInputProps, isDragActive, open } =
     useDropzone({
