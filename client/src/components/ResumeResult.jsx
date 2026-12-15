@@ -41,7 +41,7 @@ const categoryConfig = [
   },
 ];
 
-function ResumeResult({ result }) {
+function ResumeResult({ result, onAnalyzeAnother }) {
   const analysis = result?.analysis ?? {};
 
   const score = Number.isFinite(analysis.score)
@@ -267,13 +267,20 @@ function ResumeResult({ result }) {
     <div className="space-y-4">
 
       {/* Download Button */}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-3">
         <button
           onClick={handleDownloadReport}
           className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           <Download size={17} />
           Download PDF Report
+        </button>
+        <button
+          type="button"
+          onClick={onAnalyzeAnother}
+          className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+        >
+          Analyze Another Resume
         </button>
       </div>
 

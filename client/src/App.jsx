@@ -150,6 +150,9 @@ function App() {
     day: "numeric",
     year: "numeric",
   }).format(new Date());
+  const handleAnalyzeAnother = () => {
+    setResult(null);
+  };
 
   return (
     <div className="min-h-screen bg-[#f3f4f8] text-slate-800">
@@ -238,7 +241,10 @@ function App() {
 
           <ResumeUpload onResult={setResult} />
           {result && (
-            <ResumeResult result={result} />
+            <ResumeResult
+              result={result}
+              onAnalyzeAnother={handleAnalyzeAnother}
+            />
           )}
 
           <footer className="pb-3 text-center text-[11px] text-slate-400">
