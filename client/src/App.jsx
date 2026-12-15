@@ -237,7 +237,9 @@ function App() {
           </div>
 
           <ResumeUpload onResult={setResult} />
-          <ResumeResult result={result} />
+          {result && (
+            <ResumeResult result={result} />
+          )}
 
           <footer className="pb-3 text-center text-[11px] text-slate-400">
             © 2026 ResumeAI · Resume insights are AI-generated and should be reviewed.
