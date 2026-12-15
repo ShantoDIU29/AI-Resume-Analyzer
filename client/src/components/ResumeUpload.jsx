@@ -179,10 +179,10 @@ function ResumeUpload({ onResult }) {
                 {file.name}
               </p>
 
-              <p className="mt-1 flex items-center gap-1 text-[11px] text-emerald-700">
-                <CheckCircle size={13} />
-                {(file.size / 1024 / 1024).toFixed(2)} MB · PDF ready
-              </p>
+             <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+  <CheckCircle size={13} />
+  PDF uploaded successfully · {(file.size / 1024 / 1024).toFixed(2)} MB
+</p>
             </div>
 
             <button
@@ -241,7 +241,7 @@ function ResumeUpload({ onResult }) {
           type="button"
           onClick={handleAnalyze}
           disabled={!file || loading}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
         >
           <UploadCloud size={15} />
 
